@@ -52,6 +52,29 @@ def _iter_options():
         ),
     )
     
+    # AssertionEquals -> dictionaries, with unhashable values and a changed key
+    for highlighter in (None, DEFAULT_ANSI_HIGHLIGHTER):
+        yield (
+            AssertionEquals({10: 'old', 3: [1], 1: None}, {3: [1], 10: 'new', 2: None}),
+            highlighter,
+            (
+                'operation = value_0 == value_1\n'
+                "value_0 = {10: 'old', 3: [1], 1: None}\n"
+                "value_1 = {3: [1], 10: 'new', 2: None}\n"
+                'Common items:\n'
+                '{\n'
+                '    3: [1],\n'
+                '}\n'
+                'Different items:\n'
+                '{\n'
+                '+   1: None,\n'
+                '-   2: None,\n'
+                "+   10: 'old',\n"
+                "-   10: 'new',\n"
+                '}\n'
+            ),
+        )
+
     # AssertionEquals -> reverse
     assertion = AssertionEquals(12, 12, reverse = True)
     
@@ -299,6 +322,25 @@ def _iter_options():
         ),
     )
     
+    # AssertionNotEquals -> equal dictionaries with keys that cannot be compared
+    yield (
+        AssertionNotEquals({2: 0, 'a': 1}, {2: 0, 'a': 1}),
+        None,
+        (
+            'operation = value_0 != value_1\n'
+            "value_0 = {2: 0, 'a': 1}\n"
+            "value_1 = {2: 0, 'a': 1}\n"
+            'Common items:\n'
+            '{\n'
+            "    'a': 1,\n"
+            '    2: 0,\n'
+            '}\n'
+            'Different items:\n'
+            '{\n'
+            '}\n'
+        ),
+    )
+
     # AssertionNotEquals -> reverse
     assertion = AssertionNotEquals(0, 1, reverse = True)
     
